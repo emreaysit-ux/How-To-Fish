@@ -4,7 +4,10 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
 const CREW_MAX = 16, MSG_MAX = 4096, PER_SECOND = 40, SOCKETS_MAX = 400;
-const page = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+// index.html may sit next to this file or inside a "public" folder
+const file = [path.join(__dirname, 'index.html'), path.join(__dirname, 'public', 'index.html')].find(f => fs.existsSync(f));
+if (!file) { console.error('index.html is missing. Upload it to the repository next to server.js.'); process.exit(1); }
+const page = fs.readFileSync(file);
 const zipped = require('zlib').gzipSync(page);
 
 const server = http.createServer((req, res) => {
